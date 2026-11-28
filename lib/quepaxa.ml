@@ -5,8 +5,13 @@ type reply = { step : int; first : proposal; previous_best : proposal option }
 let preferred_priority = max_int
 
 let better left right =
-  let rank proposal = (proposal.priority, proposal.proposer, proposal.value) in
-  if compare (rank left) (rank right) >= 0 then left else right
+  let order = Int.compare left.priority right.priority in
+  if order > 0 then left
+  else if order < 0 then right
+  else
+    let order = Int.compare left.proposer right.proposer in
+    if order > 0 || (order = 0 && String.compare left.value right.value >= 0)
+    then left else right
 
 module Recorder = struct
   type interval = { summary : reply; best : proposal }
