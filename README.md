@@ -40,3 +40,22 @@ proposals affect the decision path.
 The experiment uses fixed membership and in-memory state. Multi-slot
 replication, real transport, and adaptive hedging are outside this first pass.
 The core follows Algorithms 3 and 4. [QuePaxa paper, Sections 4.2 and 5](https://bford.info/pub/os/quepaxa/quepaxa.pdf)
+
+## Deterministic simulation tests
+
+```sh
+dune runtest
+dune exec test/scenarios.exe -- --seed 42
+```
+
+The tests in `test/` drive the same single-slot protocol through a simulated
+message queue. Scripted schedules cover overlapping fast and slow decisions,
+duplicate and stale replies, proposer catch-up, and loss of a recorder quorum.
+The seed sweep varies message timing, reply duplication, and replica
+availability. Failures in the sweep report the seed and message trace. The
+replay command prints the trace for one schedule.
+
+The ledger scenario uses a test-only learner. A backup commits two slots while
+the preferred replica is disconnected. On reconnect, the learner receives the
+missing commits out of order and with duplicates. The test checks the exact
+applied log and final balance on all three replicas.
